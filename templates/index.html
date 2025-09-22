@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fake News Detector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #2d3748;
+      --accent: #3182ce;
+      --danger: #e53e3e;
+      --success: #38a169;
+      --bg: #f7fafc;
+      --panel: #fff;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --transition: 0.3s cubic-bezier(.4,0,.2,1);
+      --font: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    }
+    body {
+      background: var(--bg);
+      font-family: var(--font);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      max-width: 480px;
+      width: 100%;
+      margin: 40px auto;
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 24px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    h2 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-size: 1rem;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: border var(--transition);
+      font-family: var(--font);
+      outline: none;
+    }
+    textarea:focus {
+      border-color: var(--accent);
+      background: #edf2f7;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 0;
+      font-size: 1.1rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(49,130,206,0.08);
+      transition: background var(--transition), transform var(--transition);
+    }
+    .btn:hover, .btn:focus {
+      background: #2563eb;
+      transform: translateY(-2px) scale(1.03);
+    }
+    .results-panel {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.7s forwards;
+      background: #f1f5f9;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 16px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border: 1px solid var(--border);
+    }
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 500;
+      gap: 8px;
+    }
+    .score-label {
+      color: var(--primary);
+      letter-spacing: 0.2px;
+    }
+    .score-value {
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: background var(--transition), color var(--transition);
+      min-width: 70px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .score-fake {
+      background: rgba(229,62,62,0.12);
+      color: var(--danger);
+    }
+    .score-true {
+      background: rgba(56,161,105,0.12);
+      color: var(--success);
+    }
+    .score-reliability {
+      background: rgba(49,130,206,0.12);
+      color: var(--accent);
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 18px 6px;
+      }
+      .results-panel {
+        padding: 12px 6px;
+      }
+      textarea {
+        font-size: 0.98rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📰 Fake News Detector</h2>
+    <form method="post" autocomplete="off">
+      <textarea name="text" rows="8" cols="60" placeholder="Paste or type your news article here..." required>{{ request.form.text or '' }}</textarea>
+      <button class="btn" type="submit">Check</button>
+    </form>
+    {% if prediction %}
+    <div class="results-panel">
+      <div class="score-row">
+        <span class="score-label">Prediction:</span>
+        <span class="score-value {% if prediction == 'Fake News' %}score-fake{% else %}score-true{% endif %}">
+          {{ prediction }}
+        </span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Reliability Score:</span>
+        <span class="score-value score-reliability">{{ reliability }}%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Fake Score:</span>
+        <span class="score-value score-fake">{{ confidence_fake }}%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">True Score:</span>
+        <span class="score-value score-true">{{ confidence_true }}%</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <script>
+    // Animate results panel on display
+    document.addEventListener('DOMContentLoaded', function() {
+      const panel = document.querySelector('.results-panel');
+      if(panel) {
+        panel.style.opacity = 1;
+      }
+    });
+  </script>
+</body>
+</html>
